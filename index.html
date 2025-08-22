@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Plant Disease Detector</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <h1>🌿 Plant Disease Detection</h1>
+
+    <!-- File Upload (mobile-friendly) -->
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="image" accept="image/*" capture="environment" required>
+        <button type="submit">Detect Disease</button>
+    </form>
+
+    <!-- Live Camera Capture -->
+    <h2>📷 Live Camera Capture</h2>
+    <video id="video" width="100%" autoplay playsinline></video><br>
+    <button id="snap">Capture Photo</button>
+    <canvas id="canvas" width="300" height="225" style="display:none;"></canvas>
+    <form method="POST">
+        <input type="hidden" name="image_data" id="image_data">
+        <button type="submit">Detect Disease</button>
+    </form>
+
+    {% if prediction %}
+        <h2>{{ prediction }}</h2>
+        <p>{{ pesticide }}</p>
+        <img src="{{ image_path }}" alt="Leaf Image" width="100%">
+    {% endif %}
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const snapBtn = document.getElementById('snap');
+        const imageDataInput = document.getElementById('image_data');
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+            .then(stream => {
+                video.srcObject = stream;
+            })
+            .catch(err => {
+                console.error("Camera access error:", err);
+            });
+
+        snapBtn.addEventListener('click', () => {
+            canvas.style.display = 'block';
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL('image/jpeg');
+            imageDataInput.value = imageData;
+        });
+    </script>
+</body>
+</html>
